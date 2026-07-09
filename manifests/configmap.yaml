@@ -1,0 +1,13 @@
+# ============================================================
+# ConfigMap frontend-config
+# Valeurs déduites du Service backend (service-back.yaml) et du DNS interne :
+#   - le Service s'appelle "backend" et vit dans le même namespace  -> nom court "backend"
+#   - il écoute sur le port 3000
+# ============================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-config
+data:
+  BACKEND_HOST: "backend"
+  BACKEND_PORT: "3000"

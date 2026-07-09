@@ -1,0 +1,43 @@
+# ============================================================
+# Deployment backend — API Node.js (stockage en mémoire)
+# 1 réplica, auto-réparé, token injecté depuis un Secret, readiness sur /health
+# ============================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels:
+    app: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend                 # cohérent avec le selector du Service backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: stephanparichon/epsi-k8s-bff:1.0
+          ports:
+            - containerPort: 3000
+          env:
+            - name: ADMIN_TOKEN            # exigé au démarrage (sinon CrashLoopBackOff)
+              valueFrom:
+                secretKeyRef:
+                  name: backend-secret
+                  key: admin-token
+          readinessProbe:                  # ne reçoit du trafic que lorsqu'il répond sur /health
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:                   # redémarré automatiquement s'il cesse de répondre
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10

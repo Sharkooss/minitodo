@@ -1,0 +1,20 @@
+# ============================================================
+# Service frontend — expose l'application hors du cluster
+# type LoadBalancer : via le mapping k3d "8080:80@loadbalancer", accessible sur
+# http://localhost:8080
+# ============================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  labels:
+    app: frontend
+spec:
+  type: LoadBalancer
+  selector:
+    app: frontend                  # cible les pods du Deployment frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+      protocol: TCP

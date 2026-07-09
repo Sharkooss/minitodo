@@ -1,0 +1,40 @@
+# ============================================================
+# Deployment frontend — nginx statique proxifiant /api/ vers le backend
+# 2 réplicas, haute dispo, configuration via ConfigMap, rolling update sans coupure
+# Version finale : 2.0 (après le rolling update v1 -> v2 de l'étape 7)
+# ============================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  labels:
+    app: frontend
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0             # jamais un pod indisponible pendant la mise à jour
+      maxSurge: 1                   # un pod neuf créé avant de retirer un ancien
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: stephanparichon/epsi-k8s-front:2.0
+          ports:
+            - containerPort: 80
+          envFrom:
+            - configMapRef:
+                name: frontend-config     # injecte BACKEND_HOST et BACKEND_PORT
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 5
